@@ -904,33 +904,7 @@ const petalCanvas = document.getElementById('petals-canvas');
 
 let audioPlaying = false;
 let mainRevealed = false;
-let autoScrollTimeout;
-let userInteracted = false;
 let scratchInitialized = false;
-
-function smoothScrollTo(endY, duration) {
-    const startY = window.scrollY; const distanceY = endY - startY;
-    let startTime = null; let animationFrameId;
-    function animation(currentTime) {
-        if (userInteracted) { cancelAnimationFrame(animationFrameId); return; }
-        if (startTime === null) startTime = currentTime;
-        const timeElapsed = currentTime - startTime;
-        let t = timeElapsed / (duration / 2); let run;
-        if (t < 1) run = distanceY / 2 * t * t * t + startY;
-        else { t -= 2; run = distanceY / 2 * (t * t * t + 2) + startY; }
-        window.scrollTo(0, run);
-        if (timeElapsed < duration) animationFrameId = requestAnimationFrame(animation);
-    }
-    animationFrameId = requestAnimationFrame(animation);
-}
-
-function handleUserInteraction() {
-    userInteracted = true; clearTimeout(autoScrollTimeout);
-    window.removeEventListener('wheel', handleUserInteraction);
-    window.removeEventListener('touchstart', handleUserInteraction);
-    window.removeEventListener('mousedown', handleUserInteraction);
-    window.removeEventListener('keydown', handleUserInteraction);
-}
 
 entryVideo.addEventListener('loadedmetadata', () => { entryVideo.currentTime = 0.001; });
 entryVideo.addEventListener('loadeddata', () => { if (entryVideo.currentTime < 0.001) entryVideo.currentTime = 0.001; });
@@ -947,23 +921,6 @@ function revealMain() {
     
     // Initialize the hearts logic
     if(!scratchInitialized) { initScratchHearts(); scratchInitialized = true; }
-    
-    setTimeout(() => {
-        window.addEventListener('wheel', handleUserInteraction, { passive: true });
-        window.addEventListener('touchstart', handleUserInteraction, { passive: true });
-        window.addEventListener('mousedown', handleUserInteraction, { passive: true });
-        window.addEventListener('keydown', handleUserInteraction, { passive: true });
-    }, 1000);
-
-    autoScrollTimeout = setTimeout(() => {
-        if (!userInteracted) {
-            const scratchSection = document.getElementById('scratch-reveal-section');
-            if (scratchSection) {
-                const targetY = scratchSection.getBoundingClientRect().top + window.scrollY + (scratchSection.offsetHeight / 2) - (window.innerHeight / 2);
-                smoothScrollTo(targetY, 2500);
-            }
-        }
-    }, 5000);
 }
 
 gate.addEventListener('click', async () => {
